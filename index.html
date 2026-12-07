@@ -147,6 +147,13 @@ nav a[aria-current=page]{background:var(--bg2);color:var(--ink);box-shadow:inset
 .form label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 .form input,.form select{width:100%;font:16px Karla,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;color-scheme:dark}
 .form .chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;color:var(--ink)}
+.cwrap{position:relative}
+@media(min-width:600px){.cwrap{grid-column:span 2}}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:6;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg2);border:1px solid var(--line);border-radius:12px;max-height:300px;overflow:auto;box-shadow:0 12px 30px #0009}
+.sug li{padding:9px 12px;border-radius:8px;cursor:pointer;line-height:1.3}
+.sug li[aria-selected=true],.sug li:hover{background:var(--bg)}
+.sug li .small{display:block}
+.sug li.info{cursor:default;color:var(--mute);font-size:14px}
 .form .chk input{width:20px;min-height:20px;accent-color:var(--rose)}
 .chart{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:clamp(20px,3vw,36px)}
 .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 6px}
@@ -172,7 +179,8 @@ nav a[aria-current=page]{background:var(--bg2);color:var(--ink);box-shadow:inset
     <div><label for="cDate">Fecha de nacimiento</label><input type="date" id="cDate" required></div>
     <div><label for="cTime">Hora (local)</label><input type="time" id="cTime" value="12:00"></div>
     <div><label class="chk"><input type="checkbox" id="cNoTime"> No sé la hora</label></div>
-    <div><label for="cCity">Lugar de nacimiento</label><select id="cCity"></select></div>
+    <div class="cwrap"><label for="cCity">Lugar de nacimiento</label><input type="text" id="cCity" autocomplete="off" spellcheck="false" placeholder="Escribe tu ciudad, p. ej. Tonalá" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cList"><ul class="sug" id="cList" role="listbox" hidden></ul></div>
+    <div><label class="chk"><input type="checkbox" id="cManual"> Usar coordenadas</label></div>
     <div class="manual" hidden><label for="cLat">Latitud (sur negativa)</label><input type="number" id="cLat" step="0.0001" min="-89" max="89" placeholder="19.4326"></div>
     <div class="manual" hidden><label for="cLon">Longitud (oeste negativa)</label><input type="number" id="cLon" step="0.0001" min="-180" max="180" placeholder="-99.1332"></div>
     <div class="manual" hidden><label for="cOff">Diferencia con UTC (horas)</label><input type="number" id="cOff" step="0.5" min="-12" max="14" placeholder="-6"></div>
@@ -526,12 +534,56 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.re
 
 /* ---- carta astral ---- */
 const CITIES=[
- ['México',[['Ciudad de México',19.4326,-99.1332,'America/Mexico_City'],['Guadalajara',20.6597,-103.3496,'America/Mexico_City'],['Monterrey',25.6866,-100.3161,'America/Monterrey'],['Puebla',19.0414,-98.2063,'America/Mexico_City'],['Querétaro',20.5888,-100.3899,'America/Mexico_City'],['León',21.1250,-101.6860,'America/Mexico_City'],['Toluca',19.2826,-99.6557,'America/Mexico_City'],['Morelia',19.7060,-101.1950,'America/Mexico_City'],['Aguascalientes',21.8853,-102.2916,'America/Mexico_City'],['San Luis Potosí',22.1565,-100.9855,'America/Mexico_City'],['Veracruz',19.1738,-96.1342,'America/Mexico_City'],['Oaxaca',17.0732,-96.7266,'America/Mexico_City'],['Tuxtla Gutiérrez',16.7516,-93.1029,'America/Mexico_City'],['Villahermosa',17.9892,-92.9475,'America/Mexico_City'],['Acapulco',16.8531,-99.8237,'America/Mexico_City'],['Mérida',20.9674,-89.5926,'America/Merida'],['Cancún',21.1619,-86.8515,'America/Cancun'],['Saltillo',25.4232,-101.0053,'America/Monterrey'],['Torreón',25.5428,-103.4068,'America/Monterrey'],['Durango',24.0277,-104.6532,'America/Monterrey'],['Chihuahua',28.6320,-106.0691,'America/Chihuahua'],['Ciudad Juárez',31.6904,-106.4245,'America/Ciudad_Juarez'],['Hermosillo',29.0729,-110.9559,'America/Hermosillo'],['Culiacán',24.8091,-107.3940,'America/Mazatlan'],['Mazatlán',23.2494,-106.4111,'America/Mazatlan'],['La Paz (BCS)',24.1426,-110.3128,'America/Mazatlan'],['Tijuana',32.5149,-117.0382,'America/Tijuana'],['Mexicali',32.6245,-115.4523,'America/Tijuana']]],
+ ['México',[['Ciudad de México',19.4326,-99.1332,'America/Mexico_City'],['Guadalajara',20.6597,-103.3496,'America/Mexico_City'],['Monterrey',25.6866,-100.3161,'America/Monterrey'],['Puebla',19.0414,-98.2063,'America/Mexico_City'],['Querétaro',20.5888,-100.3899,'America/Mexico_City'],['León',21.1250,-101.6860,'America/Mexico_City'],['Toluca',19.2826,-99.6557,'America/Mexico_City'],['Morelia',19.7060,-101.1950,'America/Mexico_City'],['Aguascalientes',21.8853,-102.2916,'America/Mexico_City'],['San Luis Potosí',22.1565,-100.9855,'America/Mexico_City'],['Veracruz',19.1738,-96.1342,'America/Mexico_City'],['Oaxaca',17.0732,-96.7266,'America/Mexico_City'],['Tuxtla Gutiérrez',16.7516,-93.1029,'America/Mexico_City'],['Tonalá (Chiapas)',16.0897,-93.7536,'America/Mexico_City'],['Villahermosa',17.9892,-92.9475,'America/Mexico_City'],['Acapulco',16.8531,-99.8237,'America/Mexico_City'],['Mérida',20.9674,-89.5926,'America/Merida'],['Cancún',21.1619,-86.8515,'America/Cancun'],['Saltillo',25.4232,-101.0053,'America/Monterrey'],['Torreón',25.5428,-103.4068,'America/Monterrey'],['Durango',24.0277,-104.6532,'America/Monterrey'],['Chihuahua',28.6320,-106.0691,'America/Chihuahua'],['Ciudad Juárez',31.6904,-106.4245,'America/Ciudad_Juarez'],['Hermosillo',29.0729,-110.9559,'America/Hermosillo'],['Culiacán',24.8091,-107.3940,'America/Mazatlan'],['Mazatlán',23.2494,-106.4111,'America/Mazatlan'],['La Paz (BCS)',24.1426,-110.3128,'America/Mazatlan'],['Tijuana',32.5149,-117.0382,'America/Tijuana'],['Mexicali',32.6245,-115.4523,'America/Tijuana']]],
  ['Latinoamérica',[['Bogotá',4.7110,-74.0721,'America/Bogota'],['Medellín',6.2442,-75.5812,'America/Bogota'],['Lima',-12.0464,-77.0428,'America/Lima'],['Santiago de Chile',-33.4489,-70.6693,'America/Santiago'],['Buenos Aires',-34.6037,-58.3816,'America/Argentina/Buenos_Aires'],['Córdoba (Arg.)',-31.4201,-64.1888,'America/Argentina/Cordoba'],['Montevideo',-34.9011,-56.1645,'America/Montevideo'],['Asunción',-25.2637,-57.5759,'America/Asuncion'],['La Paz (Bolivia)',-16.4897,-68.1193,'America/La_Paz'],['Quito',-0.1807,-78.4678,'America/Guayaquil'],['Guayaquil',-2.1710,-79.9224,'America/Guayaquil'],['Caracas',10.4806,-66.9036,'America/Caracas'],['Ciudad de Guatemala',14.6349,-90.5069,'America/Guatemala'],['San Salvador',13.6929,-89.2182,'America/El_Salvador'],['Tegucigalpa',14.0723,-87.1921,'America/Tegucigalpa'],['Managua',12.1364,-86.2514,'America/Managua'],['San José (CR)',9.9281,-84.0907,'America/Costa_Rica'],['Panamá',8.9824,-79.5199,'America/Panama'],['La Habana',23.1136,-82.3666,'America/Havana'],['Santo Domingo',18.4861,-69.9312,'America/Santo_Domingo'],['San Juan (PR)',18.4655,-66.1057,'America/Puerto_Rico'],['São Paulo',-23.5505,-46.6333,'America/Sao_Paulo']]],
  ['Otros',[['Los Ángeles',34.0522,-118.2437,'America/Los_Angeles'],['Houston',29.7604,-95.3698,'America/Chicago'],['Chicago',41.8781,-87.6298,'America/Chicago'],['Nueva York',40.7128,-74.0060,'America/New_York'],['Madrid',40.4168,-3.7038,'Europe/Madrid']]]
 ];
-const CFLAT=CITIES.flatMap(g=>g[1]);
-$('cCity').innerHTML=CITIES.map(([g,l])=>`<optgroup label="${g}">${l.map(c=>`<option>${esc(c[0])}</option>`).join('')}</optgroup>`).join('')+'<option value="__otra">Otra ubicación (coordenadas)…</option>';
+const TZC={Bogota:'Colombia',Lima:'Perú',Santiago:'Chile',Montevideo:'Uruguay',Asuncion:'Paraguay',La_Paz:'Bolivia',Guayaquil:'Ecuador',Caracas:'Venezuela',Guatemala:'Guatemala',El_Salvador:'El Salvador',Tegucigalpa:'Honduras',Managua:'Nicaragua',Costa_Rica:'Costa Rica',Panama:'Panamá',Havana:'Cuba',Santo_Domingo:'República Dominicana',Puerto_Rico:'Puerto Rico',Sao_Paulo:'Brasil',Los_Angeles:'Estados Unidos',Chicago:'Estados Unidos',New_York:'Estados Unidos',Madrid:'España'};
+const countryOf=(g,tz)=>g==='México'?'México':tz.includes('Argentina')?'Argentina':TZC[tz.split('/').pop()]||'';
+const LOCAL=CITIES.flatMap(([g,l])=>l.map(c=>({n:c[0],sub:countryOf(g,c[3]),lat:c[1],lon:c[2],tz:c[3]})));
+const fold=x=>String(x).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const cityLabel=c=>c.n+(c.sub?', '+c.sub:'');
+let CITY=null,sugs=[],sugI=-1,remoteTimer=null,remoteQ='';
+const cIn=$('cCity'),cList=$('cList');
+function showSugs(items,info){
+  sugs=items;sugI=items.length?0:-1;
+  cList.innerHTML=items.map((c,i)=>`<li role="option" id="sg${i}" data-i="${i}" aria-selected="${i===0}">${esc(c.n)}<span class="small">${esc(c.sub||'')}</span></li>`).join('')+(info?`<li class="info">${esc(info)}</li>`:'');
+  const open=!!(items.length||info);cList.hidden=!open;cIn.setAttribute('aria-expanded',open);
+}
+function hideSugs(){cList.hidden=true;cIn.setAttribute('aria-expanded','false')}
+function mergeCities(a,b){const seen=new Set,out=[];for(const c of a.concat(b)){const k=c.lat.toFixed(1)+','+c.lon.toFixed(1);if(!seen.has(k)){seen.add(k);out.push(c)}}return out.slice(0,10)}
+function searchCities(){
+  const q=cIn.value;CITY=null;
+  if(fold(q).length<2){hideSugs();return}
+  const fq=fold(q);
+  const local=LOCAL.filter(c=>fold(c.n).includes(fq)).sort((a,b)=>fold(a.n).indexOf(fq)-fold(b.n).indexOf(fq)).slice(0,6);
+  showSugs(local,local.length?'':'Buscando…');
+  clearTimeout(remoteTimer);
+  if(fq.length<3||!navigator.onLine){if(!local.length)showSugs([],'Sin resultados en la lista. Prueba otro nombre o usa coordenadas.');return}
+  remoteQ=q;
+  remoteTimer=setTimeout(()=>{
+    fetch('https://geocoding-api.open-meteo.com/v1/search?count=8&language=es&format=json&name='+encodeURIComponent(q.trim()))
+      .then(r=>r.json()).then(j=>{
+        if(cIn.value!==remoteQ)return;
+        const remote=(j.results||[]).filter(r=>r.timezone).map(r=>({n:r.name,sub:[r.admin1,r.country].filter(Boolean).join(', '),lat:r.latitude,lon:r.longitude,tz:r.timezone}));
+        const all=mergeCities(remote,local);
+        showSugs(all,all.length?'':'Sin resultados. Prueba otro nombre o usa coordenadas.');
+      }).catch(()=>{if(cIn.value===remoteQ&&!local.length)showSugs([],'No se pudo buscar en línea. Prueba con coordenadas.')});
+  },300);
+}
+function pickCity(i){const c=sugs[i];if(!c)return;CITY=c;cIn.value=cityLabel(c);hideSugs()}
+function moveSug(d){if(!sugs.length)return;sugI=(sugI+d+sugs.length)%sugs.length;cList.querySelectorAll('li[data-i]').forEach(li=>li.setAttribute('aria-selected',+li.dataset.i===sugI));const el=$('sg'+sugI);if(el){el.scrollIntoView({block:'nearest'});cIn.setAttribute('aria-activedescendant','sg'+sugI)}}
+cIn.addEventListener('input',searchCities);
+cIn.addEventListener('keydown',e=>{
+  if(cList.hidden)return;
+  if(e.key==='ArrowDown'){e.preventDefault();moveSug(1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();moveSug(-1)}
+  else if(e.key==='Enter'&&sugI>=0){e.preventDefault();pickCity(sugI)}
+  else if(e.key==='Escape')hideSugs();
+});
+cList.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();pickCity(+li.dataset.i)}});
+cIn.addEventListener('blur',()=>setTimeout(hideSugs,150));
+function setManual(on){document.querySelectorAll('.manual').forEach(x=>x.hidden=!on);cIn.disabled=on;if(on)hideSugs()}
 function tzOffsetMin(zone,ms){
   const f=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
   const p={};f.formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);
@@ -566,19 +618,21 @@ function computeCarta(){
   const noTime=$('cNoTime').checked,tv=noTime?'12:00':($('cTime').value||'12:00');
   const [y,m,d]=dv.split('-').map(Number),[h,mi]=tv.split(':').map(Number);
   let lat,lon,place,utc,off;
-  if($('cCity').value==='__otra'){
+  if($('cManual').checked){
     lat=parseFloat($('cLat').value);lon=parseFloat($('cLon').value);off=parseFloat($('cOff').value);
     if([lat,lon,off].some(isNaN)){msg.textContent='Completa latitud, longitud y diferencia con UTC.';return}
     utc=new Date(Date.UTC(y,m-1,d,h,mi)-off*36e5);off*=60;place=`${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
   }else{
-    const c=CFLAT.find(x=>x[0]===$('cCity').value)||CFLAT[0];lat=c[1];lon=c[2];place=c[0];
-    try{({date:utc,off}=localToUTC(y,m,d,h,mi,c[3]))}catch(e){({date:utc,off}=localToUTC(y,m,d,h,mi,'America/Mexico_City'))}
+    let c=CITY||LOCAL.find(x=>fold(x.n)===fold(cIn.value)||fold(cityLabel(x))===fold(cIn.value));
+    if(!c){msg.textContent='Escribe tu ciudad y elígela de la lista (o marca "Usar coordenadas").';cIn.focus();return}
+    CITY=c;lat=c.lat;lon=c.lon;place=cityLabel(c);
+    try{({date:utc,off}=localToUTC(y,m,d,h,mi,c.tz))}catch(e){off=Math.round(lon/15)*60;utc=new Date(Date.UTC(y,m-1,d,h,mi)-off*6e4)}
   }
   const sky=getSky(utc),bodies=sky.bodies;
   const ang=noTime?{asc:null,mc:null}:angles(utc,lat,lon);
   if(ang.asc!=null){const h0=Math.floor(ang.asc/30);bodies.forEach(b=>b.house=((Math.floor(b.lon/30)-h0+12)%12)+1)}
   NATAL={bodies,asc:ang.asc,mc:ang.mc,aspects:findAspects(bodies),noTime,place,off,dv,tv};
-  st.birth={date:dv,time:$('cTime').value,noTime,city:$('cCity').value,lat:$('cLat').value,lon:$('cLon').value,off:$('cOff').value};save();
+  st.birth={date:dv,time:$('cTime').value,noTime,city:CITY,manual:$('cManual').checked,lat:$('cLat').value,lon:$('cLon').value,off:$('cOff').value};save();
   renderCarta();
 }
 function renderCarta(){
@@ -608,11 +662,13 @@ function renderCarta(){
   </div>`;
   const sv=$('natalWheel');if(roNatal)roNatal.disconnect();roNatal=new ResizeObserver(natalSvgDraw);roNatal.observe(sv);natalSvgDraw();
 }
-$('cCity').addEventListener('change',()=>document.querySelectorAll('.manual').forEach(x=>x.hidden=$('cCity').value!=='__otra'));
+$('cManual').addEventListener('change',()=>setManual($('cManual').checked));
 $('cNoTime').addEventListener('change',()=>{$('cTime').disabled=$('cNoTime').checked});
-$('cForm').addEventListener('submit',e=>{e.preventDefault();computeCarta()});
+$('cForm').addEventListener('submit',e=>{e.preventDefault();hideSugs();computeCarta()});
 if(st.birth){const b=st.birth;$('cDate').value=b.date||'';$('cTime').value=b.time||'12:00';$('cNoTime').checked=!!b.noTime;$('cTime').disabled=!!b.noTime;
-  if(b.city){$('cCity').value=b.city;if(b.city==='__otra'){$('cLat').value=b.lat||'';$('cLon').value=b.lon||'';$('cOff').value=b.off||''}}$('cCity').dispatchEvent(new Event('change'))}
+  if(b.city&&typeof b.city==='object'){CITY=b.city;cIn.value=cityLabel(CITY)}
+  else if(typeof b.city==='string'){const c=LOCAL.find(x=>x.n===b.city);if(c){CITY=c;cIn.value=cityLabel(c)}}
+  const man=b.manual||b.city==='__otra';$('cManual').checked=man;$('cLat').value=b.lat||'';$('cLon').value=b.lon||'';$('cOff').value=b.off||'';setManual(man)}
 else if(st.nac)$('cDate').value=st.nac;
 
 /* ---- navegación ---- */
