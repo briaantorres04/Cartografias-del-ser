@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CdS</title>
+<title>Cartografías del ser</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#170c2b">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="CdS">
+<meta name="apple-mobile-web-app-title" content="Cartografías">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@400;600;700&display=swap">
@@ -45,9 +45,10 @@ nav a{color:var(--mute);text-decoration:none;padding:10px 14px;border-radius:999
 nav a[aria-current=page]{background:var(--bg2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 </style>
 <header class="top"><div class="wrap">
-  <h1 class="brand">CdS <span>del</span> ser</h1>
+  <h1 class="brand">Cartografías <span>del</span> ser</h1>
   <nav>
     <a href="#hoy" data-v="hoy">Hoy</a>
+    <a href="#carta" data-v="carta">Carta astral</a>
     <a href="#aprender" data-v="aprender">Aprender</a>
     <a href="#quiz" data-v="quiz">Quiz</a>
     <a href="#mazo" data-v="mazo">Mazo</a>
@@ -119,7 +120,7 @@ nav a[aria-current=page]{background:var(--bg2);color:var(--ink);box-shadow:inset
       <label for="nac" class="small" style="display:block;margin-bottom:4px">Fecha de nacimiento</label>
       <input type="date" id="nac">
     </div>
-    <div id="natalOut" class="small">Aún sin fecha.</div>
+    <div><div id="natalOut" class="small">Aún sin fecha.</div><p style="margin:14px 0 0"><a href="#carta" class="btn pri" style="text-decoration:none;display:inline-flex;align-items:center">Generar mi carta astral completa</a></p></div>
   </div>
 </section>
 </main>
@@ -141,6 +142,46 @@ nav a[aria-current=page]{background:var(--bg2);color:var(--ink);box-shadow:inset
 .prog i{display:block;height:100%;background:var(--rose)}
 @media(max-width:600px){.lesson{grid-template-columns:minmax(0,1fr)}.lesson .card{max-width:180px;margin-inline:auto}}
 </style>
+<style>
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,24px);margin-top:18px;align-items:end}
+.form label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.form input,.form select{width:100%;font:16px Karla,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;color-scheme:dark}
+.form .chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;color:var(--ink)}
+.form .chk input{width:20px;min-height:20px;accent-color:var(--rose)}
+.chart{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;margin-top:clamp(20px,3vw,36px)}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 6px}
+.big3 .small{display:block;text-align:center;margin-top:6px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:6px 6px;border-bottom:1px solid var(--line)}
+.tbl td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .g{color:var(--star);font-size:18px}
+.tbl .n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.els{display:grid;gap:8px;margin-top:10px}
+.el{display:grid;grid-template-columns:5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px}
+.el .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.el .bar i{display:block;height:100%}
+.asp{columns:2 220px;margin:10px 0 0;padding:0;list-style:none;font-size:15px}
+.asp li{break-inside:avoid;padding:4px 0}
+.asp b{font-weight:600}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+@media(max-width:820px){.chart{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="view wrap" id="v-carta">
+  <h2 style="font-size:clamp(30px,4vw,44px)">Carta astral</h2>
+  <p style="margin:8px 0 0;max-width:64ch">La posición del Sol, la Luna y los planetas en el momento y lugar de tu nacimiento, con el arcano que corresponde a cada uno.</p>
+  <form class="form" id="cForm">
+    <div><label for="cDate">Fecha de nacimiento</label><input type="date" id="cDate" required></div>
+    <div><label for="cTime">Hora (local)</label><input type="time" id="cTime" value="12:00"></div>
+    <div><label class="chk"><input type="checkbox" id="cNoTime"> No sé la hora</label></div>
+    <div><label for="cCity">Lugar de nacimiento</label><select id="cCity"></select></div>
+    <div class="manual" hidden><label for="cLat">Latitud (sur negativa)</label><input type="number" id="cLat" step="0.0001" min="-89" max="89" placeholder="19.4326"></div>
+    <div class="manual" hidden><label for="cLon">Longitud (oeste negativa)</label><input type="number" id="cLon" step="0.0001" min="-180" max="180" placeholder="-99.1332"></div>
+    <div class="manual" hidden><label for="cOff">Diferencia con UTC (horas)</label><input type="number" id="cOff" step="0.5" min="-12" max="14" placeholder="-6"></div>
+    <div><button class="btn pri" type="submit" style="width:100%">Generar carta</button></div>
+  </form>
+  <p class="small" id="cMsg" style="margin-top:10px"></p>
+  <div id="cOut"></div>
+</section>
+
 <section class="view wrap" id="v-aprender">
   <h2 style="font-size:clamp(30px,4vw,44px)">Aprender</h2>
   <p style="margin:8px 0 0;max-width:62ch">Cuatro unidades. Repasa las tarjetas y termina con un quiz de 5 preguntas: con 4 aciertos la unidad queda completa.</p>
@@ -181,7 +222,7 @@ nav a[aria-current=page]{background:var(--bg2);color:var(--ink);box-shadow:inset
 
 <footer class="wrap small" style="padding-block:30px;border-top:1px solid var(--line);margin-top:30px">Arte de cartas propio (glifos). Posiciones calculadas con Astronomy Engine. Correspondencias según la tradición Golden Dawn.</footer>
 
-<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+<script src="astronomy.browser.min.js"></script>
 <script>
 {
 const VS='︎';
@@ -287,45 +328,66 @@ const now=new Date();
 let SKY=null;
 try{SKY=getSky(now)}catch(e){SKY=null}
 
-/* ---- rueda ---- */
-const wheel=$('wheel');
-function drawWheel(){
-  const W=wheel.clientWidth,H=wheel.clientHeight;if(!W)return;
-  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-6,r1=R*.82,r2=R*.62;
-  const P=(rad,lon)=>{const a=Math.PI+lon*Math.PI/180;return[cx+rad*Math.cos(a),cy-rad*Math.sin(a)]};
-  let s=`<defs><radialGradient id="gl"><stop offset="0" stop-color="#3a2466"/><stop offset="1" stop-color="#170c2b"/></radialGradient></defs>`;
-  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#gl)" stroke="#6f55a3"/>`;
+/* ---- rueda (cielo de hoy y carta natal) ---- */
+const ASPC={Conjunción:'#ffe7b0',Sextil:'#8fb8ff',Cuadratura:'#ff8f8f',Trígono:'#7fe0b4',Oposición:'#ff8fa3'};
+function drawChart(svg,data,o={}){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const natal=o.asc!=null||o.aspects;
+  const cx=W/2,cy=H/2,R=Math.min(W,H)/2-(o.asc!=null?26:6),r1=R*.82,r2=R*.62,rIn=R*.38,rot=o.asc!=null?o.asc:0;
+  const P=(rad,lon)=>{const a=Math.PI+(lon-rot)*Math.PI/180;return[cx+rad*Math.cos(a),cy-rad*Math.sin(a)]};
+  const halo='style="paint-order:stroke;stroke:#170c2b;stroke-width:4px"';
+  let s=`<defs><radialGradient id="gl${svg.id}"><stop offset="0" stop-color="#3a2466"/><stop offset="1" stop-color="#170c2b"/></radialGradient></defs>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#gl${svg.id})" stroke="#6f55a3"/>`;
   SIGNS.forEach((z,i)=>{
     const [x1,y1]=P(R,i*30),[x2,y2]=P(R,i*30+30),[x3,y3]=P(r1,i*30+30),[x4,y4]=P(r1,i*30);
     s+=`<path d="M${x1} ${y1}A${R} ${R} 0 0 0 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 0 1 ${x4} ${y4}Z" fill="${ELC[z.el]}" fill-opacity=".1" stroke="#5a4289"/>`;
     const [gx,gy]=P((R+r1)/2,i*30+15);
     s+=`<text x="${gx}" y="${gy}" text-anchor="middle" dominant-baseline="central" font-size="${Math.max(14,R*.09)}" fill="${ELC[z.el]}">${z.g}</text>`;
   });
-  s+=`<circle cx="${cx}" cy="${cy}" r="${r1}" fill="none" stroke="#6f55a3"/><circle cx="${cx}" cy="${cy}" r="${r2*.55}" fill="none" stroke="#3d2a63" stroke-dasharray="2 5"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r1}" fill="none" stroke="#6f55a3"/>`;
   for(let i=0;i<72;i++){const [a,b]=P(r1,i*5),[c,d]=P(r1-(i%6?4:9),i*5);s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#6f55a3"/>`}
-  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-  for(let i=0;i<60;i++){const rr=rnd()*r2*.95,aa=rnd()*360,[x,y]=P(rr,aa);s+=`<circle cx="${x}" cy="${y}" r="${rnd()*1.2+.3}" fill="#f3edff" opacity="${.2+rnd()*.5}"/>`}
-  if(SKY){
-    const list=SKY.bodies.slice().sort((a,b)=>a.lon-b.lon);let lastLon=-99,lvl=0;
+  if(natal){
+    s+=`<circle cx="${cx}" cy="${cy}" r="${rIn}" fill="#170c2b" fill-opacity=".55" stroke="#5a4289"/>`;
+    if(o.asc!=null){
+      const h0=Math.floor(o.asc/30);
+      for(let k=0;k<12;k++){
+        const [a,b]=P(rIn,(h0+k)*30),[c,d]=P(r1,(h0+k)*30);s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#3d2a63"/>`;
+        const [hx,hy]=P(rIn+R*.06,(h0+k)*30+15);s+=`<text x="${hx}" y="${hy}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#bba9e0">${k+1}</text>`;
+      }
+      [['AC',o.asc],['DC',o.asc+180],['MC',o.mc],['FC',o.mc+180]].forEach(([l,lon])=>{
+        const [a,b]=P(rIn,lon),[c,d]=P(R,lon),[tx,ty]=P(R+14,lon);
+        s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#ff8fa3" stroke-width="${l==='AC'||l==='MC'?2:1}"/>`;
+        s+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="12" fill="#ff8fa3" font-family="Karla,sans-serif" font-weight="700">${l}</text>`;
+      });
+    }
+    (o.aspects||[]).forEach(a=>{const [x1,y1]=P(rIn,a.a.lon),[x2,y2]=P(rIn,a.b.lon);if(a.t!=='Conjunción')s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ASPC[a.t]}" stroke-opacity=".7" stroke-width="1.3"/>`});
+  }else{
+    s+=`<circle cx="${cx}" cy="${cy}" r="${r2*.55}" fill="none" stroke="#3d2a63" stroke-dasharray="2 5"/>`;
+    let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+    for(let i=0;i<60;i++){const rr=rnd()*r2*.95,aa=rnd()*360,[x,y]=P(rr,aa);s+=`<circle cx="${x}" cy="${y}" r="${rnd()*1.2+.3}" fill="#f3edff" opacity="${.2+rnd()*.5}"/>`}
+  }
+  if(data&&data.bodies){
+    const list=data.bodies.slice().sort((a,b)=>a.lon-b.lon);let lastLon=-99,lvl=0;
     list.forEach(b=>{
-      lvl=(b.lon-lastLon<9)?lvl+1:0;lastLon=b.lon;
-      const rad=r1-R*.11-lvl*R*.12,[x,y]=P(rad,b.lon),[lx,ly]=P(r1,b.lon);
-      const big=b.b==='Sun'||b.b==='Moon',sz=Math.max(12,R*(big?.075:.058));
+      lvl=(b.lon-lastLon<9)?(lvl+1)%3:0;lastLon=b.lon;
+      const rad=r1-R*.11-lvl*R*.105,[x,y]=P(rad,b.lon),[lx,ly]=P(r1,b.lon);
+      const big=b.b==='Sun'||b.b==='Moon',sz=Math.max(12,R*(big?.07:.055));
       s+=`<line x1="${lx}" y1="${ly}" x2="${x}" y2="${y}" stroke="#ffe7b0" stroke-opacity=".35"/>`;
+      if(natal){const [dx,dy]=P(rIn,b.lon);s+=`<circle cx="${dx}" cy="${dy}" r="2.5" fill="#ffe7b0"/>`}
       s+=`<circle cx="${x}" cy="${y}" r="${sz*.8}" fill="${b.b==='Sun'?'#ffd98a':b.b==='Moon'?'#e9e4ff':'#2c1950'}" stroke="#ffe7b0"/>`;
       s+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${sz}" fill="${big?'#170c2b':'#ffe7b0'}">${b.g}</text>`;
     });
   }
-  if(SKY&&SKY.phase!=null){
-    const mr=r2*.32,k=Math.cos(SKY.phase*Math.PI/180),waxing=SKY.phase<180;
-    const sweepOuter=waxing?1:0,rx=Math.abs(k)*mr;
-    const inner=(k>0)===waxing?0:1;
+  if(!natal&&data&&data.phase!=null){
+    const mr=r2*.32,k=Math.cos(data.phase*Math.PI/180),waxing=data.phase<180,rx=Math.abs(k)*mr,inner=(k>0)===waxing?0:1;
     s+=`<circle cx="${cx}" cy="${cy}" r="${mr}" fill="#2c1950" stroke="#6f55a3"/>`;
-    s+=`<path d="M${cx} ${cy-mr}A${mr} ${mr} 0 0 ${sweepOuter} ${cx} ${cy+mr}A${rx} ${mr} 0 0 ${inner} ${cx} ${cy-mr}Z" fill="#e9e4ff"/>`;
-    s+=`<text x="${cx}" y="${cy+mr+18}" text-anchor="middle" font-size="14" fill="#bba9e0" style="paint-order:stroke;stroke:#170c2b;stroke-width:4px">${phaseName(SKY.phase)}</text>`;
+    s+=`<path d="M${cx} ${cy-mr}A${mr} ${mr} 0 0 ${waxing?1:0} ${cx} ${cy+mr}A${rx} ${mr} 0 0 ${inner} ${cx} ${cy-mr}Z" fill="#e9e4ff"/>`;
+    s+=`<text x="${cx}" y="${cy+mr+18}" text-anchor="middle" font-size="14" fill="#bba9e0" ${halo}>${phaseName(data.phase)}</text>`;
   }
-  wheel.innerHTML=s;
+  svg.innerHTML=s;
 }
+const wheel=$('wheel');
+const drawWheel=()=>drawChart(wheel,SKY);
 const roWheel=new ResizeObserver(drawWheel);roWheel.observe(wheel);
 
 /* ---- cartas ---- */
@@ -462,13 +524,104 @@ $('deck').addEventListener('click',e=>{
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.id==='ovX')$('ov').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').classList.remove('on')});
 
+/* ---- carta astral ---- */
+const CITIES=[
+ ['México',[['Ciudad de México',19.4326,-99.1332,'America/Mexico_City'],['Guadalajara',20.6597,-103.3496,'America/Mexico_City'],['Monterrey',25.6866,-100.3161,'America/Monterrey'],['Puebla',19.0414,-98.2063,'America/Mexico_City'],['Querétaro',20.5888,-100.3899,'America/Mexico_City'],['León',21.1250,-101.6860,'America/Mexico_City'],['Toluca',19.2826,-99.6557,'America/Mexico_City'],['Morelia',19.7060,-101.1950,'America/Mexico_City'],['Aguascalientes',21.8853,-102.2916,'America/Mexico_City'],['San Luis Potosí',22.1565,-100.9855,'America/Mexico_City'],['Veracruz',19.1738,-96.1342,'America/Mexico_City'],['Oaxaca',17.0732,-96.7266,'America/Mexico_City'],['Tuxtla Gutiérrez',16.7516,-93.1029,'America/Mexico_City'],['Villahermosa',17.9892,-92.9475,'America/Mexico_City'],['Acapulco',16.8531,-99.8237,'America/Mexico_City'],['Mérida',20.9674,-89.5926,'America/Merida'],['Cancún',21.1619,-86.8515,'America/Cancun'],['Saltillo',25.4232,-101.0053,'America/Monterrey'],['Torreón',25.5428,-103.4068,'America/Monterrey'],['Durango',24.0277,-104.6532,'America/Monterrey'],['Chihuahua',28.6320,-106.0691,'America/Chihuahua'],['Ciudad Juárez',31.6904,-106.4245,'America/Ciudad_Juarez'],['Hermosillo',29.0729,-110.9559,'America/Hermosillo'],['Culiacán',24.8091,-107.3940,'America/Mazatlan'],['Mazatlán',23.2494,-106.4111,'America/Mazatlan'],['La Paz (BCS)',24.1426,-110.3128,'America/Mazatlan'],['Tijuana',32.5149,-117.0382,'America/Tijuana'],['Mexicali',32.6245,-115.4523,'America/Tijuana']]],
+ ['Latinoamérica',[['Bogotá',4.7110,-74.0721,'America/Bogota'],['Medellín',6.2442,-75.5812,'America/Bogota'],['Lima',-12.0464,-77.0428,'America/Lima'],['Santiago de Chile',-33.4489,-70.6693,'America/Santiago'],['Buenos Aires',-34.6037,-58.3816,'America/Argentina/Buenos_Aires'],['Córdoba (Arg.)',-31.4201,-64.1888,'America/Argentina/Cordoba'],['Montevideo',-34.9011,-56.1645,'America/Montevideo'],['Asunción',-25.2637,-57.5759,'America/Asuncion'],['La Paz (Bolivia)',-16.4897,-68.1193,'America/La_Paz'],['Quito',-0.1807,-78.4678,'America/Guayaquil'],['Guayaquil',-2.1710,-79.9224,'America/Guayaquil'],['Caracas',10.4806,-66.9036,'America/Caracas'],['Ciudad de Guatemala',14.6349,-90.5069,'America/Guatemala'],['San Salvador',13.6929,-89.2182,'America/El_Salvador'],['Tegucigalpa',14.0723,-87.1921,'America/Tegucigalpa'],['Managua',12.1364,-86.2514,'America/Managua'],['San José (CR)',9.9281,-84.0907,'America/Costa_Rica'],['Panamá',8.9824,-79.5199,'America/Panama'],['La Habana',23.1136,-82.3666,'America/Havana'],['Santo Domingo',18.4861,-69.9312,'America/Santo_Domingo'],['San Juan (PR)',18.4655,-66.1057,'America/Puerto_Rico'],['São Paulo',-23.5505,-46.6333,'America/Sao_Paulo']]],
+ ['Otros',[['Los Ángeles',34.0522,-118.2437,'America/Los_Angeles'],['Houston',29.7604,-95.3698,'America/Chicago'],['Chicago',41.8781,-87.6298,'America/Chicago'],['Nueva York',40.7128,-74.0060,'America/New_York'],['Madrid',40.4168,-3.7038,'Europe/Madrid']]]
+];
+const CFLAT=CITIES.flatMap(g=>g[1]);
+$('cCity').innerHTML=CITIES.map(([g,l])=>`<optgroup label="${g}">${l.map(c=>`<option>${esc(c[0])}</option>`).join('')}</optgroup>`).join('')+'<option value="__otra">Otra ubicación (coordenadas)…</option>';
+function tzOffsetMin(zone,ms){
+  const f=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const p={};f.formatToParts(new Date(ms)).forEach(x=>p[x.type]=x.value);
+  return (Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-ms)/6e4;
+}
+function localToUTC(y,m,d,h,mi,zone){
+  const guess=Date.UTC(y,m-1,d,h,mi);let off=tzOffsetMin(zone,guess);off=tzOffsetMin(zone,guess-off*6e4);
+  return {date:new Date(guess-off*6e4),off};
+}
+const RAD=Math.PI/180;
+function angles(date,lat,lon){
+  const t=Astronomy.MakeTime(date),ramc=norm(Astronomy.SiderealTime(t)*15+lon)*RAD,e=(23.439291-0.0130042*t.tt/36525)*RAD;
+  return {mc:norm(Math.atan2(Math.sin(ramc),Math.cos(ramc)*Math.cos(e))/RAD),asc:norm(Math.atan2(Math.cos(ramc),-(Math.sin(ramc)*Math.cos(e)+Math.tan(lat*RAD)*Math.sin(e)))/RAD)};
+}
+const ASPECTS=[['Conjunción',0,8],['Sextil',60,5],['Cuadratura',90,7],['Trígono',120,7],['Oposición',180,8]];
+function findAspects(bodies){
+  const out=[];
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+    let d=Math.abs(bodies[i].lon-bodies[j].lon);if(d>180)d=360-d;
+    for(const [t,ang,orb] of ASPECTS){if(Math.abs(d-ang)<=orb){out.push({a:bodies[i],b:bodies[j],t,orb:Math.abs(d-ang)});break}}
+  }
+  return out.sort((x,y)=>x.orb-y.orb);
+}
+const fmtDeg=lon=>{const d=lon%30,g=Math.floor(d),m=Math.floor((d-g)*60);return `${g}°${String(m).padStart(2,'0')}′`};
+let NATAL=null;
+const natalSvgDraw=()=>{const sv=document.getElementById('natalWheel');if(sv&&NATAL)drawChart(sv,NATAL,{asc:NATAL.asc,mc:NATAL.mc,aspects:NATAL.aspects})};
+let roNatal=null;
+function computeCarta(){
+  const msg=$('cMsg');msg.textContent='';
+  if(!window.Astronomy){msg.textContent='No se cargó la librería astronómica; revisa que astronomy.browser.min.js esté junto a la app.';return}
+  const dv=$('cDate').value;if(!dv){msg.textContent='Escribe tu fecha de nacimiento.';return}
+  const noTime=$('cNoTime').checked,tv=noTime?'12:00':($('cTime').value||'12:00');
+  const [y,m,d]=dv.split('-').map(Number),[h,mi]=tv.split(':').map(Number);
+  let lat,lon,place,utc,off;
+  if($('cCity').value==='__otra'){
+    lat=parseFloat($('cLat').value);lon=parseFloat($('cLon').value);off=parseFloat($('cOff').value);
+    if([lat,lon,off].some(isNaN)){msg.textContent='Completa latitud, longitud y diferencia con UTC.';return}
+    utc=new Date(Date.UTC(y,m-1,d,h,mi)-off*36e5);off*=60;place=`${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
+  }else{
+    const c=CFLAT.find(x=>x[0]===$('cCity').value)||CFLAT[0];lat=c[1];lon=c[2];place=c[0];
+    try{({date:utc,off}=localToUTC(y,m,d,h,mi,c[3]))}catch(e){({date:utc,off}=localToUTC(y,m,d,h,mi,'America/Mexico_City'))}
+  }
+  const sky=getSky(utc),bodies=sky.bodies;
+  const ang=noTime?{asc:null,mc:null}:angles(utc,lat,lon);
+  if(ang.asc!=null){const h0=Math.floor(ang.asc/30);bodies.forEach(b=>b.house=((Math.floor(b.lon/30)-h0+12)%12)+1)}
+  NATAL={bodies,asc:ang.asc,mc:ang.mc,aspects:findAspects(bodies),noTime,place,off,dv,tv};
+  st.birth={date:dv,time:$('cTime').value,noTime,city:$('cCity').value,lat:$('cLat').value,lon:$('cLon').value,off:$('cOff').value};save();
+  renderCarta();
+}
+function renderCarta(){
+  const N=NATAL;if(!N){$('cOut').innerHTML='';return}
+  const sun=N.bodies[0],moon=N.bodies[1],zs=signOf(sun.lon),zm=signOf(moon.lon),za=N.asc!=null?signOf(N.asc):null;
+  const offTxt=`UTC${N.off>=0?'+':'−'}${Math.abs(N.off/60)}`;
+  const three=[[zs.a,'Sol en '+zs.n],[zm.a,'Luna en '+zm.n]].concat(za?[[za.a,'Ascendente en '+za.n]]:[]);
+  const elc={Fuego:0,Tierra:0,Aire:0,Agua:0};N.bodies.forEach(b=>elc[signOf(b.lon).el]++);
+  const top=Object.entries(elc).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=N.bodies.map(b=>{const z=signOf(b.lon);return `<tr><td class="g">${b.g}</td><td>${b.n}${b.rx?'<span class="rx" title="Retrógrado">R</span>':''}</td><td><span style="color:${ELC[z.el]}">${z.g}</span> ${z.n}</td><td class="n">${fmtDeg(b.lon)}</td>${N.asc!=null?`<td class="n">${b.house}</td>`:''}<td>${esc(ARC[z.a].n)}</td></tr>`}).join('')
+   +(N.asc!=null?[['AC','Ascendente',N.asc],['MC','Medio cielo',N.mc]].map(([g,n,l])=>{const z=signOf(l);return `<tr><td class="g" style="font-size:13px;color:var(--rose)">${g}</td><td>${n}</td><td><span style="color:${ELC[z.el]}">${z.g}</span> ${z.n}</td><td class="n">${fmtDeg(l)}</td><td class="n">${g==='AC'?1:10}</td><td>${esc(ARC[z.a].n)}</td></tr>`}).join(''):'');
+  const asp=N.aspects.filter(a=>a.orb<=6).slice(0,14).map(a=>`<li><span class="sw" style="background:${ASPC[a.t]}"></span>${a.a.g} ${a.a.n} <b>${a.t.toLowerCase()}</b> ${a.b.g} ${a.b.n} <span class="small">(${a.orb.toFixed(1)}°)</span></li>`).join('');
+  $('cOut').innerHTML=`<div class="chart">
+    <div><div class="fig"><svg id="natalWheel" role="img" aria-label="Rueda de la carta astral"></svg></div>
+      <p class="small" style="margin-top:8px">${esc(N.place)} · ${N.dv.split('-').reverse().join('/')} ${N.noTime?'(sin hora: se usó 12:00)':N.tv+' ('+offTxt+')'}. Casas por signo entero.</p></div>
+    <div>
+      <h3 style="font-size:28px">Tus ${three.length===3?'tres':'dos'} arcanos principales</h3>
+      <div class="big3">${three.map(([i,l])=>`<div>${card(i)}<span class="small">${l}</span></div>`).join('')}</div>
+      <p style="margin:12px 0 0">Tu Sol en <b>${zs.n}</b> habla de ${esc(zs.k)}; tu Luna en <b>${zm.n}</b>, de ${esc(zm.k)}${za?`; y tu Ascendente en <b>${za.n}</b> muestra cómo te ven: ${esc(za.k)}`:''}. El elemento que más pesa en tu carta es <b>${top}</b>.</p>
+      ${N.noTime?'<p class="small">Sin hora exacta no se calculan Ascendente ni casas, y la Luna puede variar hasta unos 6°.</p>':''}
+    </div>
+  </div>
+  <div class="chart">
+    <div><h3 style="font-size:24px">Planetas</h3><div class="scroll"><table class="tbl"><thead><tr><th></th><th>Astro</th><th>Signo</th><th class="n">Grado</th>${N.asc!=null?'<th class="n">Casa</th>':''}<th>Arcano</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+    <div><h3 style="font-size:24px">Elementos</h3><div class="els">${Object.entries(elc).map(([e,n])=>`<div class="el"><span>${e}</span><span class="bar"><i style="width:${n*10}%;background:${ELC[e]}"></i></span><span class="n">${n}</span></div>`).join('')}</div>
+      <h3 style="font-size:24px;margin-top:22px">Aspectos principales</h3><ul class="asp">${asp||'<li class="small">Sin aspectos cerrados.</li>'}</ul></div>
+  </div>`;
+  const sv=$('natalWheel');if(roNatal)roNatal.disconnect();roNatal=new ResizeObserver(natalSvgDraw);roNatal.observe(sv);natalSvgDraw();
+}
+$('cCity').addEventListener('change',()=>document.querySelectorAll('.manual').forEach(x=>x.hidden=$('cCity').value!=='__otra'));
+$('cNoTime').addEventListener('change',()=>{$('cTime').disabled=$('cNoTime').checked});
+$('cForm').addEventListener('submit',e=>{e.preventDefault();computeCarta()});
+if(st.birth){const b=st.birth;$('cDate').value=b.date||'';$('cTime').value=b.time||'12:00';$('cNoTime').checked=!!b.noTime;$('cTime').disabled=!!b.noTime;
+  if(b.city){$('cCity').value=b.city;if(b.city==='__otra'){$('cLat').value=b.lat||'';$('cLon').value=b.lon||'';$('cOff').value=b.off||''}}$('cCity').dispatchEvent(new Event('change'))}
+else if(st.nac)$('cDate').value=st.nac;
+
 /* ---- navegación ---- */
 function route(){
-  const v=['hoy','aprender','quiz','mazo'].includes(location.hash.slice(1))?location.hash.slice(1):'hoy';
+  const v=['hoy','carta','aprender','quiz','mazo'].includes(location.hash.slice(1))?location.hash.slice(1):'hoy';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   $('lectura-wrap').style.display=v==='hoy'?'':'none';
   document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(v==='aprender')renderLearn();if(v==='quiz')renderQuiz();if(v==='mazo')renderMazo();if(v==='hoy')drawWheel();
+  if(v==='aprender')renderLearn();if(v==='quiz')renderQuiz();if(v==='mazo')renderMazo();if(v==='hoy')drawWheel();if(v==='carta'){if(!NATAL&&st.birth&&st.birth.date)computeCarta();else natalSvgDraw()}
 }
 window.addEventListener('hashchange',route);
 renderHoy();renderNatal();route();
